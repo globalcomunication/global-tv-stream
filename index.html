@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=1280,height=720,initial-scale=1">
+<title>Global TV Stream</title>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1"></script>
+<style>body{margin:0;background:#07111f;color:#fff;font-family:Arial,sans-serif;overflow:hidden}video{width:100vw;height:100vh;background:#000;object-fit:contain}#bar{position:fixed;left:40px;right:40px;bottom:36px;background:rgba(0,0,0,.78);padding:24px;border-radius:16px}h1{margin:0 0 8px;font-size:42px}p{font-size:22px}input{width:72%;font-size:22px;padding:12px}button{font-size:22px;padding:12px 24px;background:#e30613;color:#fff;border:0;border-radius:8px}:focus{outline:4px solid #ffd400}</style></head>
+<body><video id="v" controls autoplay playsinline></video>
+<div id="bar"><h1>Global TV Stream</h1><p>App HbbTV / web TV. Incolla un URL HLS (.m3u8) oppure apri la pagina con ?stream=URL</p><input id="u" placeholder="https://.../stream.m3u8" aria-label="URL stream HLS"> <button id="b">Guarda</button><p id="s"></p></div>
+<script>
+var v=document.getElementById('v'),u=document.getElementById('u'),s=document.getElementById('s'),h;
+function play(url){if(!url)return;localStorage.setItem('stream',url);s.textContent='Caricamento stream...';if(h)h.destroy();if(window.Hls&&Hls.isSupported()){h=new Hls();h.loadSource(url);h.attachMedia(v);h.on(Hls.Events.MANIFEST_PARSED,function(){v.play()});h.on(Hls.Events.ERROR,function(e,d){if(d.fatal)s.textContent='Errore stream: '+d.details})}else{v.src=url;v.play()}}
+document.getElementById('b').onclick=function(){play(u.value.trim())};
+u.onkeydown=function(e){if(e.key==='Enter')play(u.value.trim())};
+document.onkeydown=function(e){if(e.key==='MediaPlayPause'||e.key===' '){v.paused?v.play():v.pause()}if(e.key==='ArrowUp'||e.key==='ArrowDown'){document.getElementById('bar').style.display=document.getElementById('bar').style.display==='none'?'block':'none'}};
+var q=new URLSearchParams(location.search).get('stream')||localStorage.getItem('stream')||'';u.value=q;if(q)play(q);u.focus();
+</script></body></html>
