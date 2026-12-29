@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Global TV Stream - Aggiorna canali</title>
+<style>
+  body { font-family: Arial, Helvetica, sans-serif; margin:16px; background:#f4f6fb; color:#12203c; }
+  h1 { font-size:26px; }
+  .canale { background:#fff; border:1px solid #c9d4ea; border-radius:10px; padding:12px; margin:0 0 10px; }
+  label { display:block; font-size:14px; margin:8px 0 2px; }
+  input { width:100%; padding:10px; font-size:16px; border:1px solid #aebbd6; border-radius:8px; box-sizing:border-box; }
+  #cerca { margin:0 0 12px; padding:13px; font-size:17px; }
+  button { padding:12px 16px; font-size:17px; border-radius:10px; border:0; cursor:pointer; margin:6px 6px 6px 0; }
+  .salva { background:#123a7a; color:#fff; }
+  .aggiungi { background:#0a7a3a; color:#fff; }
+  .togli { background:#b02020; color:#fff; }
+  p.nota { background:#fff7d6; border:1px solid #e5cf7a; border-radius:10px; padding:12px; }
+</style>
+</head>
+<body>
+<h1>Global TV Stream - Aggiorna canali</h1>
+<p class="nota">Mario: cerca il canale, cambia numero LCN Italia, nome, gruppo, logo, link m3u8 e mpd.
+Gruppi: Global TV, HbbTV Global (i nostri 12), HbbTV Italia, Canali Web (YouTube/Twitch solo pagina web), oppure solo nome regione: Sicilia, Calabria, Lombardia, Nazionale (Lombardia prima, Sicilia ultima).
+Canali Web: tipo web, piattaforma YouTube o Twitch, link embed ufficiale; non vanno in lista.m3u Dexiplayer.
+Poi tocca <b>Scarica canali.json</b> e <b>Scarica lista.m3u</b> e ricarica i due file nel repository GitHub (Add file - Upload files): la pagina si aggiorna da sola. Questa pagina admin non salva niente da sola e non chiede password: senza il tuo login GitHub nessuno puo modificare il sito.
+Solo canali tuoi o gratuiti in chiaro, no pay TV, no hard.
+Mai mettere qui password o chiavi stream.</p>
+<input id="cerca" type="search" placeholder="Cerca canale da modificare...">
+<div id="elenco">Carico canali.json...</div>
+<button class="aggiungi" onclick="aggiungi()">+ Aggiungi canale</button><br>
+<button class="salva" onclick="scaricaJson()">Scarica canali.json</button>
+<button class="salva" onclick="scaricaM3u()">Scarica lista.m3u</button>
+<script>
+var dati={titolo:'Global TV Stream',descrizione:'',canali:[],liste_esterne:[]};
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');}
+function campo(i,chiave,etichetta){
+  return '<label>'+etichetta+'</label><input value="'+esc(dati.canali[i][chiave])+'" onchange="dati.canali['+i+'].'+chiave+'=this.value">';
+}
+function mostra(){
+  var q=document.getElementById('cerca').value.trim().toLowerCase();
+  var div=document.getElementById('elenco');div.innerHTML='';
+  var n=0;
+  dati.canali.forEach(function(c,i){
+    if(q&&c.nome.toLowerCase().indexOf(q)<0&&c.gruppo.toLowerCase().indexOf(q)<0)return;
+    if(n>=100)return;
+    n++;
+    var box=document.createElement('div');box.className='canale';
+    box.innerHTML='<b>'+esc(c.numero||'')+' '+esc(c.nome)+'</b> - '+esc(c.gruppo)+
+      campo(i,'numero','Numero LCN Italia (esempio 268 oppure 244.17, vuoto se non c\'e)')+
+      campo(i,'nome','Nome canale')+
+      campo(i,'gruppo','Gruppo (Global TV, HbbTV Global, HbbTV Italia, Sicilia, Calabria, Lombardia, Nazionale)')+
+      campo(i,'logo','Logo (link immagine, puo restare vuoto)')+
+      campo(i,'m3u8','Link m3u8')+
+      campo(i,'mpd','Link mpd HbbTV (puo restare vuoto)')+
+      campo(i,'tipo','Tipo (vuoto per m3u8/mpd, web per YouTube/Twitch)')+
+      campo(i,'piattaforma','Piattaforma Web (YouTube o Twitch, vuoto per stream)')+
+      campo(i,'embed','Link embed Web ufficiale YouTube/Twitch (solo pagina web)')+
+      '<button class="togli" onclick="togli('+i+')">Togli questo canale</button>';
+    div.appendChild(box);
+  });
+  var info=document.createElement('p');
+  info.textContent=dati.canali.length+' canali in tutto. Ne mostro '+n+' per volta: usa la ricerca.';
+  div.insertBefore(info,div.firstChild);
+}
+document.getElementById('cerca').oninput=mostra;
+function aggiungi(){
+  dati.canali.unshift({numero:'',nome:'Nuovo canale',gruppo:'Global TV',logo:'',m3u8:'',mpd:'',tipo:'',piattaforma:'',embed:''});
+  document.getElementById('cerca').value='Nuovo canale';mostra();
+}
+function togli(i){dati.canali.splice(i,1);mostra();}
+function scarica(nome,testo,tipo){
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([testo],{type:tipo}));
+  a.download=nome;a.click();
+}
+function scaricaJson(){scarica('canali.json',JSON.stringify(dati,null,1),'application/json');}
+function scaricaM3u(){
+  var regioni=["TV Napoli", "Lombardia", "Abruzzo", "Basilicata", "Bolzano", "Calabria", "Campania", "Emilia-Romagna", "Friuli-Venezia Giulia", "Lazio", "Liguria", "Marche", "Molise", "Nazionale", "Piemonte", "Puglia", "Sardegna", "Toscana", "Trento", "Umbria", "Valle d'Aosta", "Veneto", "Sicilia"];
+  var righe=['#EXTM3U','#PLAYLIST:Global TV Stream - Italia'],regione=null;
+  var ordineGruppi=['Global TV','HbbTV Global','HbbTV Italia','Canali Web'].concat(regioni);
+  var canaliOrdinati=dati.canali.slice().sort(function(a,b){
+    function rango(c){if(c.gruppo==='Sicilia')return ordineGruppi.length+1;var i=ordineGruppi.indexOf(c.gruppo);return i<0?ordineGruppi.length:i;}
+    function num(c){var p=String(c.numero||'').split('.');return c.numero?[0,parseInt(p[0],10),parseInt(p[1]||'0',10)]:[1,0,0];}
+    var ra=rango(a),rb=rango(b);if(ra!==rb)return ra-rb;
+    var na=num(a),nb=num(b);return na[0]-nb[0]||na[1]-nb[1]||na[2]-nb[2];
+  });
+  canaliOrdinati.forEach(function(c){
+    if(c.tipo==='web'||c.embed||c.gruppo==='Canali Web')return;
+    if(!c.m3u8&&!c.mpd)return;
+    var gruppo=c.gruppo||'Global TV';
+    if(regioni.indexOf(gruppo)>=0&&gruppo!==regione){
+      regione=gruppo;
+      var slug=regione.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+      righe.push('#EXTINF:-1 tvg-id="regione-'+slug+'" tvg-logo="http://150.230.159.187/loghi/tva-italia.png" group-title="'+regione+'",=== '+regione.toUpperCase()+' ===');
+      righe.push('http://150.230.159.187/promo/promo-app-640.mp4?regione='+slug);
+    }
+    var numero=c.numero||'',chno=c.lcn?' tvg-chno="'+c.lcn+'"':'';righe.push('#EXTINF:-1'+chno+' tvg-logo="'+(c.logo||'')+'" group-title="'+gruppo+'",'+(numero?numero+' - ':'')+c.nome);
+    righe.push(c.m3u8||c.mpd);
+  });
+  scarica('lista.m3u',righe.join('\n')+'\n','audio/x-mpegurl');
+}
+fetch('canali.json',{cache:'no-store'}).then(function(r){return r.json();}).then(function(d){
+  dati=d;mostra();
+}).catch(function(){
+  document.getElementById('elenco').textContent='canali.json non caricato: ricarica la pagina.';
+});
+</script>
+</body>
+</html>
