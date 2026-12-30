@@ -1000,6 +1000,10 @@ https://57068da1deb21.streamlock.net/retetvitalia/retetvitalia/playlist.m3u8
 http://150.230.159.187/promo/promo-app-640.mp4?regione=tv-napoli
 #EXTINF:-1 tvg-chno="75" tvg-logo="http://150.230.159.187/global-tv-stream/loghi-italia/ca6a8686ae7fc2d7.png" group-title="TV Napoli",75 - TVA Napoli
 https://stream10.xdevel.com/video0s978817-3107/stream/playlist.m3u8
+#EXTINF:-1 tvg-chno="76" tvg-logo="http://150.230.159.187/global-tv-stream/loghi-italia/a91e03d9d18e58de.png" group-title="TV Napoli",76 - Kiss Kiss Napoli TV
+https://58f12ffd2447a.streamlock.net/KKTVNapoli/livestream/playlist.m3u8
+#EXTINF:-1 tvg-chno="77" tvg-logo="http://150.230.159.187/global-tv-stream/loghi-italia/7aff903f0e26a723.png" group-title="TV Napoli",77 - TeleClubItalia
+https://teleclubitalia.iostream.it/teleclubitalia.m3u8
 #EXTINF:-1 tvg-chno="96" tvg-logo="http://150.230.159.187/global-tv-stream/loghi-italia/265a1ae388e735ad.png" group-title="TV Napoli",96 - Campania TV
 https://rst2.saiuzwebnetwork.it:8081/telemiracoli/index.m3u8
 #EXTINF:-1 tvg-chno="116" tvg-logo="http://150.230.159.187/global-tv-stream/loghi/87tv.png" group-title="TV Napoli",116 - 87TV
@@ -1008,6 +1012,14 @@ https://www.87tv.it/hls/vmix/720p/index.m3u8
 https://load-balancer.azotosolutions.com/cdnedge35/hashtagtv2.stream/playlist.m3u8
 #EXTINF:-1 tvg-chno="244" tvg-logo="http://150.230.159.187/global-tv-stream/loghi-italia/915af5ab47aa8c16.png" group-title="TV Napoli",244.27 - Radio Studio TV Potenza
 https://load-balancer.azotosolutions.com/cdnedge35/potenza12/playlist.m3u8
+#EXTINF:-1 tvg-chno="268" tvg-logo="http://150.230.159.187/global-tv-stream/loghi-italia/dd0a5c7ca4892453.png" group-title="TV Napoli",268.2 - Italia Felix TV
+https://rst1.latuatv.eu/streams/channel_61/live.m3u8
+#EXTINF:-1 tvg-chno="268" tvg-logo="http://150.230.159.187/global-tv-stream/loghi-italia/92f7a2ba23c8e219.png" group-title="TV Napoli",268.7 - Quartocanale
+https://live.mariatvcdn.com/dialogos/171e41deedf405f10c7dd6311387fb43.sdp/playlist.m3u8
+#EXTINF:-1 tvg-chno="268" tvg-logo="http://150.230.159.187/global-tv-stream/loghi-italia/d5e7a6efbb4bab6c.png" group-title="TV Napoli",268.13 - Tele Futura
+https://rst2.saiuzwebnetwork.it:8081/telefutura/index.m3u8
+#EXTINF:-1 tvg-chno="268" tvg-logo="http://150.230.159.187/global-tv-stream/loghi-italia/3ecb7770548f6ce7.png" group-title="TV Napoli",268.21 - Contrasto TV
+https://host2.hbbtv.me:28443/hls/contrastotv/index.m3u8
 #EXTINF:-1 tvg-logo="http://150.230.159.187/global-tv-stream/loghi/power-napoli-tv.png?v=1798328754" group-title="TV Napoli",Power Napoli TV
 https://183.giatvcdn.com/ssh101/ssh101/rpnlive/playlist.m3u8
 #EXTINF:-1 tvg-logo="http://150.230.159.187/global-tv-stream/loghi/rete-italia.png" group-title="TV Napoli",Rete+Italia
@@ -1015,7 +1027,13 @@ https://rst1.saiuzwebnetwork.it:8081/reteitalia/index.m3u8
 #EXTINF:-1 tvg-logo="http://150.230.159.187/global-tv-stream/loghi/telemiracoli-story.png" group-title="TV Napoli",Telemiracoli Story
 https://load-balancer.azotosolutions.com/cdnedge35/starlinetv3/playlist.m3u8
 #EXTINF:-1 tvg-logo="http://150.230.159.187/global-tv-stream/loghi/rtn-napoli.png" group-title="TV Napoli",RTN Napoli
-https://rst2.saiuzwebnetwork.it:8081/saiuz-2/index.m3u8
+https://tmw.fluid.stream/rtn_tv/livestream/playlist.m3u8
+#EXTINF:-1 tvg-logo="http://150.230.159.187/global-tv-stream/loghi/radio-napoli-emme.png" group-title="TV Napoli",Radio Napoli Emme
+https://rtmp.streams.ovh:8081/radionapoliemme-1/index.m3u8
+#EXTINF:-1 tvg-logo="http://150.230.159.187/global-tv-stream/loghi/tv-spacca-napoli.png" group-title="TV Napoli",TV Spacca Napoli
+https://rst2.saiuzwebnetwork.it:8081/tvspaccanapoli1/index.m3u8
+#EXTINF:-1 tvg-logo="http://150.230.159.187/global-tv-stream/loghi/rete-a.png" group-title="TV Napoli",Rete A
+https://diretta.rete-a.tv/static/streaming-playlists/hls/85e81d59-1e07-4f9f-b5fe-9fee25d96467/0.m3u8
 #EXTINF:-1 tvg-id="regione-lombardia" tvg-logo="http://150.230.159.187/loghi/tva-italia.png" group-title="Lombardia",=== LOMBARDIA ===
 http://150.230.159.187/promo/promo-app-640.mp4?regione=lombardia
 #EXTINF:-1 tvg-chno="10" tvg-logo="http://150.230.159.187/global-tv-stream/loghi-italia/26ca58821243a6d9.png" group-title="Lombardia",10 - Telelombardia
@@ -2784,3 +2802,5 @@ https://stream10.xdevel.com/video1s977294-1864/stream/playlist.m3u8
 https://router.xdevel.com/video1s3-7/stream/playlist_dvr.m3u8
 #EXTINF:-1 tvg-chno="195" tvg-logo="http://150.230.159.187/global-tv-stream/loghi-italia/99516af1db336ad5.svg" group-title="Sicilia",195 - Telejato
 https://648026e87a75e.streamlock.net/telejato/telejato/playlist.m3u8
+#EXTINF:-1 tvg-logo="" group-title="Sicilia",TEST ONCLOUD
+https://live.oncloudstreamer.com/api/restream/preview/live.m3u8
