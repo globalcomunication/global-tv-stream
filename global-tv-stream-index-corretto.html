@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Global TV Stream - Global Comunication Italy</title>
+<meta name="description" content="Global TV Stream: canali in chiaro e HbbTV, scelta regione, TV Napoli prima, Sicilia ultima. No pay TV, no hard.">
+<style>
+  * { box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body { margin:0; font-family:-apple-system,"Segoe UI",Roboto,Arial,Helvetica,sans-serif; background:#08080d; color:#f5f5f7; }
+  a { color:#ff4655; }
+  /* Barra in alto stile portale TV */
+  header.top { position:sticky; top:0; z-index:30; background:rgba(8,8,13,.96); border-bottom:1px solid #23232e; }
+  .top-in { max-width:1400px; margin:0 auto; padding:12px 16px; display:flex; align-items:center; gap:16px; flex-wrap:wrap; }
+  .logo { font-size:26px; font-weight:900; letter-spacing:.5px; white-space:nowrap; }
+  .logo span { color:#ff4655; }
+  .logo small { display:block; font-size:11px; font-weight:600; letter-spacing:2px; color:#9a9aad; }
+  .cerca { flex:1 1 240px; display:flex; }
+  .cerca input { width:100%; padding:12px 18px; font-size:16px; border-radius:999px; border:1px solid #2c2c3a; background:#14141d; color:#fff; outline:none; }
+  .cerca input:focus { border-color:#ff4655; }
+  .top-link { color:#cfcfda; text-decoration:none; font-size:14px; font-weight:700; white-space:nowrap; }
+  .top-link:hover { color:#fff; }
+  /* Scelta regione */
+  .regioni { position:sticky; top:65px; z-index:29; background:rgba(8,8,13,.96); border-bottom:1px solid #23232e; }
+  .regioni-in { max-width:1400px; margin:0 auto; padding:10px 16px; display:flex; gap:8px; overflow-x:auto; scrollbar-width:none; }
+  .regioni-in::-webkit-scrollbar { display:none; }
+  .regioni .titolo { align-self:center; font-size:12px; font-weight:900; letter-spacing:2px; color:#9a9aad; white-space:nowrap; }
+  button.regione { white-space:nowrap; padding:9px 16px; border-radius:999px; border:1px solid #2c2c3a; background:#14141d; color:#e8e8ef; font-size:15px; font-weight:700; cursor:pointer; }
+  button.regione small { color:#9a9aad; font-weight:600; }
+  button.regione:hover, button.regione:focus { border-color:#ff4655; outline:none; }
+  button.regione.attiva { background:#ff4655; border-color:#ff4655; color:#fff; }
+  button.regione.attiva small { color:#ffd9dd; }
+  /* Layout: barra laterale regioni su PC/TV, contenuto a destra */
+  .layout { max-width:1400px; margin:0 auto; display:flex; gap:22px; padding:18px 16px 34px; align-items:flex-start; }
+  aside.laterale { display:none; }
+  main { flex:1; min-width:0; }
+  @media (min-width:1024px) {
+    .regioni { display:none; }
+    aside.laterale { display:block; width:230px; flex:0 0 230px; position:sticky; top:86px; background:#101018; border:1px solid #23232e; border-radius:16px; padding:14px 10px; max-height:calc(100vh - 110px); overflow-y:auto; }
+    aside.laterale h3 { margin:2px 10px 10px; font-size:12px; letter-spacing:2px; color:#9a9aad; }
+    aside.laterale button.regione { display:flex; justify-content:space-between; width:100%; text-align:left; border:none; background:transparent; border-radius:10px; padding:10px 12px; font-size:15px; }
+    aside.laterale button.regione:hover { background:#1b1b27; }
+    aside.laterale button.regione.attiva { background:#ff4655; color:#fff; }
+  }
+  /* Player */
+  .playerwrap { position:relative; background:#000; border:1px solid #23232e; border-radius:18px; overflow:hidden; }
+  video, iframe.webplayer { width:100%; aspect-ratio:16/9; display:block; background:#000; border:0; }
+  iframe.webplayer { display:none; }
+  .player-info.web { top:0; bottom:auto; padding:14px 18px 34px; background:linear-gradient(rgba(0,0,0,.88),transparent); }
+  .tile .web { position:absolute; right:6px; bottom:6px; background:#fff; color:#111; font-size:11px; font-weight:900; border-radius:6px; padding:2px 6px; }
+  .logo-video { position:absolute; right:14px; bottom:18px; width:56px; max-width:14%; height:auto; z-index:7; display:none; pointer-events:none; filter:drop-shadow(0 2px 6px rgba(0,0,0,.65)); }
+  .btn-full { position:absolute; top:12px; right:12px; z-index:8; background:rgba(0,0,0,.68); color:#fff; border:1px solid rgba(255,255,255,.45); border-radius:10px; padding:9px 13px; font-size:15px; font-weight:900; cursor:pointer; }
+  .playerwrap:fullscreen .logo-video, .playerwrap:-webkit-full-screen .logo-video, .playerwrap.finto-full .logo-video { width:64px; max-width:12%; right:18px; bottom:22px; }
+  .btn-full:hover, .btn-full:focus { border-color:#ff4655; outline:none; }
+  /* Schermo intero sul CONTENITORE (video+logo+info), non sul solo video: cosi il logo Rete A resta visibile */
+  .playerwrap:fullscreen, .playerwrap:-webkit-full-screen { width:100%; height:100%; border:0; border-radius:0; background:#000; }
+  .playerwrap:fullscreen video, .playerwrap:fullscreen iframe.webplayer,
+  .playerwrap:-webkit-full-screen video, .playerwrap:-webkit-full-screen iframe.webplayer { width:100%; height:100%; aspect-ratio:auto; object-fit:contain; }
+  /* iPhone/iPad: niente fullscreen elemento, uso schermo intero finto a tutta pagina (logo resta sopra) */
+  .playerwrap.finto-full { position:fixed; inset:0; z-index:999; width:100vw; height:100dvh; border:0; border-radius:0; background:#000; }
+  .playerwrap.finto-full video, .playerwrap.finto-full iframe.webplayer { width:100%; height:100%; aspect-ratio:auto; object-fit:contain; }
+  body.blocco-scroll { overflow:hidden; }
+  .player-info { position:absolute; left:0; right:0; bottom:0; padding:38px 18px 14px; background:linear-gradient(transparent,rgba(0,0,0,.88)); pointer-events:none; }
+  .player-info .num { display:inline-block; background:#ff4655; color:#fff; font-weight:900; border-radius:8px; padding:2px 10px; font-size:15px; margin-right:8px; }
+  .player-info .nome { font-size:24px; font-weight:900; }
+  .player-info .gruppo { color:#cfcfda; font-size:14px; margin-top:2px; }
+  .live { display:inline-block; background:#e50914; color:#fff; font-size:11px; font-weight:900; letter-spacing:1px; border-radius:5px; padding:2px 7px; vertical-align:3px; margin-left:8px; }
+  .zap { display:flex; gap:8px; margin:12px 0 4px; }
+  .zap button { flex:1; padding:12px; font-size:16px; font-weight:800; border-radius:12px; border:1px solid #2c2c3a; background:#14141d; color:#fff; cursor:pointer; }
+  .zap button:hover, .zap button:focus { border-color:#ff4655; outline:none; }
+  .aiuto { color:#9a9aad; font-size:13px; margin:6px 2px 0; }
+  .avviso { display:none; background:#2a1218; border:1px solid #ff4655; border-radius:12px; padding:12px 14px; margin:10px 0 2px; font-size:15px; }
+  .avviso a { font-weight:900; }
+  /* Guida canali */
+  h2.guida { margin:24px 2px 4px; font-size:22px; }
+  .conteggio { color:#9a9aad; margin:0 2px 12px; font-size:14px; }
+  .griglia { display:grid; grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); gap:12px; }
+  button.canale { text-align:left; background:#12121b; color:#fff; border:1px solid #23232e; border-radius:16px; padding:12px; cursor:pointer; min-height:132px; display:flex; flex-direction:column; gap:8px; }
+  button.canale:hover, button.canale:focus { border-color:#ff4655; outline:none; transform:translateY(-1px); }
+  button.canale.attivo { border-color:#ff4655; box-shadow:0 0 0 1px #ff4655 inset; }
+  .tile { background:linear-gradient(145deg,#23233a,#14141f); border-radius:12px; height:64px; display:flex; align-items:center; justify-content:center; padding:8px; position:relative; }
+  .tile img { max-width:100%; max-height:100%; object-fit:contain; }
+  .tile .lettera { color:#fff; font-size:26px; font-weight:900; }
+  .tile .n { position:absolute; top:6px; left:6px; background:#ff4655; color:#fff; font-size:17px; font-weight:900; border-radius:7px; padding:2px 8px; box-shadow:0 2px 8px rgba(0,0,0,.45); }
+  .canale .nome { font-size:16px; font-weight:800; line-height:1.2; }
+  .canale .gruppo { font-size:12px; color:#9a9aad; margin-top:auto; }
+  button.altri, .liste a { display:block; width:100%; background:#14141d; border:1px solid #2c2c3a; border-radius:14px; color:#fff; text-decoration:none; padding:16px; margin:14px 0 0; font-size:16px; font-weight:800; cursor:pointer; text-align:center; }
+  button.altri:hover, .liste a:hover { border-color:#ff4655; }
+  /* PIN TV Napoli */
+  #pin-overlay { position:fixed; inset:0; z-index:60; background:rgba(0,0,0,.78); display:none; align-items:center; justify-content:center; padding:18px; }
+  .pin-box { background:#12121b; border:1px solid #ff4655; border-radius:20px; max-width:420px; width:100%; padding:26px 24px; text-align:center; box-shadow:0 18px 50px rgba(0,0,0,.6); }
+  .pin-box h2 { margin:0 0 6px; font-size:26px; }
+  .pin-box p { color:#cfcfda; margin:6px 0 16px; font-size:15px; }
+  .pin-box input { width:100%; padding:14px; font-size:26px; font-weight:900; letter-spacing:8px; text-align:center; border-radius:12px; border:1px solid #2c2c3a; background:#08080d; color:#fff; outline:none; }
+  .pin-box input:focus { border-color:#ff4655; }
+  .pin-azioni { display:flex; gap:10px; margin-top:14px; }
+  .pin-azioni button { flex:1; padding:13px; font-size:16px; font-weight:900; border-radius:12px; border:1px solid #2c2c3a; background:#14141d; color:#fff; cursor:pointer; }
+  .pin-azioni button.entra { background:#ff4655; border-color:#ff4655; }
+  #pin-errore { color:#ff8a94; font-weight:800; min-height:20px; margin:12px 0 0; }
+  .specchietto-pin { margin-top:18px; background:linear-gradient(145deg,#2a2110,#17130a); border:1px solid #d4af37; border-radius:14px; padding:14px 12px; }
+  .specchietto-pin .titolo { color:#ffd75e; font-size:13px; font-weight:900; letter-spacing:1.5px; text-transform:uppercase; }
+  .specchietto-pin .nome { font-size:20px; font-weight:900; margin-top:4px; }
+  .specchietto-pin a { color:#ffd75e; font-size:16px; font-weight:800; word-break:break-all; }
+  .codice-dispositivo { margin-top:14px; background:#08080d; border:1px dashed #ff4655; border-radius:12px; padding:10px; }
+  .codice-dispositivo .etichetta { color:#9a9aad; font-size:12px; font-weight:900; letter-spacing:1.5px; text-transform:uppercase; }
+  .codice-dispositivo .codice { font-size:24px; font-weight:900; letter-spacing:2px; margin-top:2px; }
+  button.blocca-napoli { display:block; width:100%; background:#14141d; border:1px solid #2c2c3a; border-radius:12px; color:#fff; padding:11px; margin:0 0 12px; font-size:15px; font-weight:800; cursor:pointer; }
+  button.blocca-napoli:hover { border-color:#ff4655; }
+  #toast { position:fixed; right:18px; bottom:18px; z-index:40; background:#ff4655; color:#fff; font-size:30px; font-weight:900; border-radius:14px; padding:10px 20px; display:none; }
+  footer { border-top:1px solid #23232e; color:#9a9aad; text-align:center; padding:22px 16px 30px; font-size:14px; }
+  @media (max-width:640px) {
+    .regioni { top:104px; }
+    .logo { font-size:22px; }
+    .griglia { grid-template-columns:repeat(auto-fill,minmax(132px,1fr)); }
+    .player-info .nome { font-size:19px; }
+    .logo-video { right:10px; bottom:14px; width:44px; max-width:16%; }
+    .btn-full { top:8px; right:8px; padding:8px 10px; font-size:14px; }
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <div class="logo">GLOBAL TV <span>STREAM</span><small>GLOBAL COMUNICATION ITALY</small></div>
+    <div class="cerca"><input id="cerca" type="search" placeholder="Cerca canale o numero LCN Italia..."></div>
+    <a class="top-link" id="link-altro" href="https://globaltvstream.duckdns.org/">Canali Web HTTPS</a>
+    <a class="top-link" href="lista.m3u">Lista Dexiplayer</a>
+    <a class="top-link" href="admin.html">Admin</a>
+  </div>
+</header>
+<nav class="regioni" aria-label="Scelta regione"><div class="regioni-in" id="regioni-top"></div></nav>
+<div class="layout">
+  <aside class="laterale" aria-label="Scelta regione"><h3>SCELTA REGIONE</h3><div id="regioni-lato"></div></aside>
+  <main>
+    <div class="playerwrap">
+      <video id="player" controls playsinline webkit-playsinline controlslist="nofullscreen"></video>
+      <img id="logo-video" class="logo-video" alt="">
+      <button id="btn-full" class="btn-full" type="button">&#9974; Schermo intero</button>
+      <iframe id="webplayer" class="webplayer" title="Player canale Web" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+      <div class="player-info" id="info">
+        <span class="nome">Tocca un canale per guardarlo</span>
+        <div class="gruppo">Canali Italia in chiaro e HbbTV - no pay TV, no hard</div>
+      </div>
+    </div>
+    <div class="zap">
+      <button id="prec" type="button">&#9664; Canale prima</button>
+      <button id="succ" type="button">Canale dopo &#9654;</button>
+    </div>
+    <p class="avviso" id="avviso"></p>
+    <p class="aiuto">Col telecomando/tastiera: scrivi il numero LCN Italia del digitale terrestre e premi Invio, come in TV. Esempio 268 oppure 24417 per HashtagTV 244.17.</p>
+    <h2 class="guida" id="titolo-guida">Guida canali</h2>
+    <p class="conteggio" id="conteggio">Carico i canali...</p>
+    <div id="contenuto"></div>
+  </main>
+</div>
+<div id="pin-overlay" role="dialog" aria-modal="true" aria-labelledby="pin-titolo">
+  <div class="pin-box">
+    <h2 id="pin-titolo">&#128274; TV Napoli</h2>
+    <p>Sezione riservata: inserisci il PIN di accesso.</p>
+    <input id="pin-input" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="PIN" aria-label="PIN TV Napoli">
+    <div class="pin-azioni">
+      <button type="button" id="pin-annulla">Annulla</button>
+      <button type="button" class="entra" id="pin-entra">Entra</button>
+    </div>
+    <p id="pin-errore"></p>
+    <div class="codice-dispositivo">
+      <div class="etichetta">Codice di questo dispositivo</div>
+      <div class="codice" id="codice-dispositivo">GS-........</div>
+    </div>
+    <div class="specchietto-pin">
+      <div class="titolo">Richiedi PIN personalizzato</div>
+      <div class="nome">Maurizio</div>
+      <a id="richiedi-pin-email" href="mailto:tvamediatv24@gmail.com?subject=Richiesta%20PIN%20personalizzato%20TV%20Napoli">tvamediatv24@gmail.com</a>
+    </div>
+  </div>
+</div>
+<div id="toast"></div>
+<footer>Global TV Stream - Global Comunication Italy<br>
+Lista per Dexiplayer/VLC: <a href="lista.m3u">lista.m3u</a> - Aggiorna canali: <a href="admin.html">admin.html</a></footer>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1"></script>
+<script src="https://cdn.jsdelivr.net/npm/dashjs@4/dist/dash.all.min.js"></script>
+<script>
+var player=document.getElementById('player'),webplayer=document.getElementById('webplayer'),info=document.getElementById('info');
+var cerca=document.getElementById('cerca'),contenuto=document.getElementById('contenuto');
+var tutti=[],liste=[],gruppi=[],scelta='',mostrati=120,indiceOra=-1;
+var napoliOk=false,azioneDopoPin=null,codiceDispositivo='';
+try{
+  codiceDispositivo=localStorage.getItem('gts-codice-dispositivo')||'';
+  if(!/^GS-[A-Z0-9]{8}$/.test(codiceDispositivo)){
+    var alfabeto='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',parte='';
+    var numeri=new Uint32Array(8);
+    if(window.crypto&&crypto.getRandomValues)crypto.getRandomValues(numeri);
+    for(var ci=0;ci<8;ci++)parte+=alfabeto[(numeri[ci]||Math.floor(Math.random()*4294967296))%alfabeto.length];
+    codiceDispositivo='GS-'+parte;
+    localStorage.setItem('gts-codice-dispositivo',codiceDispositivo);
+  }
+}catch(e){codiceDispositivo='GS-00000000';}
+function mostraCodiceDispositivo(){
+  document.getElementById('codice-dispositivo').textContent=codiceDispositivo;
+  document.getElementById('richiedi-pin-email').href='mailto:tvamediatv24@gmail.com?subject='+encodeURIComponent('Richiesta PIN personalizzato TV Napoli')+'&body='+encodeURIComponent('Ciao Maurizio, richiedo il PIN personalizzato TV Napoli per questo dispositivo: '+codiceDispositivo);
+}
+function bloccaNapoli(){
+  napoliOk=false;
+  try{localStorage.removeItem('gts-tv-napoli-token');sessionStorage.removeItem('gts-tv-napoli');}catch(e){}
+  if(scelta==='TV Napoli')scelta='';
+  disegna();
+}
+function controllaTokenNapoli(){
+  var token='';
+  try{token=localStorage.getItem('gts-tv-napoli-token')||'';}catch(e){}
+  if(!token)return;
+  fetch('https://globaltvstream.duckdns.org/global-tv-stream/pin-tv-napoli',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:token,dispositivo:codiceDispositivo})})
+  .then(function(r){return r.json();})
+  .then(function(d){
+    if(d&&d.ok){napoliOk=true;disegna();}
+    else{try{localStorage.removeItem('gts-tv-napoli-token');}catch(e){}}
+  }).catch(function(){});
+}
+function chiediPin(azione){
+  azioneDopoPin=azione||null;
+  document.getElementById('pin-errore').textContent='';
+  var inp=document.getElementById('pin-input');inp.value='';
+  mostraCodiceDispositivo();
+  document.getElementById('pin-overlay').style.display='flex';
+  setTimeout(function(){inp.focus();},50);
+}
+function chiudiPin(){document.getElementById('pin-overlay').style.display='none';azioneDopoPin=null;}
+function verificaPin(){
+  var inp=document.getElementById('pin-input'),err=document.getElementById('pin-errore');
+  var pin=inp.value.trim();
+  if(!/^[0-9]{4,8}$/.test(pin)){err.textContent='PIN non valido: da 4 a 8 numeri.';return;}
+  err.textContent='Controllo...';
+  fetch('https://globaltvstream.duckdns.org/global-tv-stream/pin-tv-napoli',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pin:pin,dispositivo:codiceDispositivo})})
+  .then(function(r){return r.json().then(function(d){return {status:r.status,d:d};});})
+  .then(function(x){
+    if(x.d&&x.d.ok){
+      napoliOk=true;try{if(x.d.token)localStorage.setItem('gts-tv-napoli-token',x.d.token);}catch(e){}
+      var azione=azioneDopoPin;chiudiPin();disegna();
+      if(azione)azione();
+    }else if(x.status===429){err.textContent='Troppi tentativi: aspetta qualche minuto.';}
+    else{err.textContent='PIN sbagliato per questo dispositivo, riprova.';inp.value='';inp.focus();}
+  }).catch(function(){err.textContent='Controllo non riuscito: ricarica la pagina.';});
+}
+document.getElementById('pin-entra').onclick=verificaPin;
+document.getElementById('pin-annulla').onclick=chiudiPin;
+document.getElementById('pin-input').addEventListener('keydown',function(e){if(e.key==='Enter')verificaPin();if(e.key==='Escape')chiudiPin();});
+function nostroOk(u,sempre){
+  if(u&&(sempre||location.protocol==='https:')){
+    if(u.indexOf('http://150.230.159.187/')===0)return 'https://globaltvstream.duckdns.org/'+u.slice('http://150.230.159.187/'.length);
+    if(u.indexOf('http://92.5.180.109/')===0)return 'https://globaltvstream.duckdns.org/'+u.slice('http://92.5.180.109/'.length);
+    if(u.indexOf('http://globaltvstream.duckdns.org/')===0)return 'https://globaltvstream.duckdns.org/'+u.slice('http://globaltvstream.duckdns.org/'.length);
+  }
+  return u;
+}
+function logoOk(u){
+  if(u){
+    u=nostroOk(u,true);
+    if(location.protocol==='https:'&&u.indexOf('http://')===0)u='https://'+u.slice(7);
+  }
+  return u;
+}
+function streamOk(u){return nostroOk(u||'');}
+function chiave(c){return encodeURIComponent((c.numero||'')+'-'+c.nome);}
+function breve(g){g=g.replace(/^[A-Za-z]+IP - /,'');if(g==='HbbTV')return 'HbbTV Global';if(/^HbbTV [A-Za-z]+$/.test(g)&&g!=='HbbTV Global')return 'HbbTV Italia';return g;}
+function guarda(i){
+  var c=tutti[i]; if(!c)return;
+  if(c.gruppo==='TV Napoli'&&!napoliOk){chiediPin(function(){guarda(i);});return;}
+  indiceOra=i;
+  info.innerHTML='';
+  if(c.numero){var n=document.createElement('span');n.className='num';n.textContent=c.numero;info.appendChild(n);}
+  var nome=document.createElement('span');nome.className='nome';nome.textContent=c.nome;info.appendChild(nome);
+  var live=document.createElement('span');live.className='live';live.textContent=c.tipo==='web'?('WEB '+(c.piattaforma||'')):'LIVE';info.appendChild(live);
+  var gr=document.createElement('div');gr.className='gruppo';gr.textContent=breve(c.gruppo)+(c.tipo==='web'?' - solo pagina web, non in lista Dexiplayer':'');info.appendChild(gr);
+  info.className='player-info'+(c.tipo==='web'?' web':'');
+  window._canaleOra=c;
+  var lv=document.getElementById('logo-video');
+  if(c.nome==='Rete A'&&c.logo){lv.src=logoOk(c.logo);lv.style.display='block';}else{lv.removeAttribute('src');lv.style.display='none';}
+  try{history.replaceState(null,'','#canale='+chiave(c));}catch(e){}
+  var avviso=document.getElementById('avviso'),m3u8=streamOk(c.m3u8),mpd=streamOk(c.mpd),stream=m3u8||mpd||'';
+  var twitchM3u8=(c.m3u8||'').match(/twitch-([A-Za-z0-9_]+)\.m3u8/);
+  if(location.protocol==='https:'&&c.tipo!=='web'&&stream.indexOf('http://')===0){
+    avviso.innerHTML='Questo canale HLS/mpd è in HTTP: il browser lo blocca su HTTPS. <a href="http://globaltvstream.duckdns.org/global-tv-stream/#canale='+chiave(c)+'">Guardalo nella versione HTTP</a>. I Canali Web YouTube/Twitch invece vanno qui in HTTPS.';
+    avviso.style.display='block';
+  }else if(location.protocol==='http:'&&twitchM3u8){
+    avviso.innerHTML='Canale Twitch convertito m3u8: va in lista Dexiplayer/VLC. Sul PC il browser lo blocca in HTTP: <a href="https://globaltvstream.duckdns.org/global-tv-stream/#canale='+chiave(c)+'">guardalo qui in HTTPS col player Twitch</a>.';
+    avviso.style.display='block';
+  }else if(location.protocol==='http:'&&c.tipo==='web'){
+    avviso.innerHTML='I Canali Web YouTube/Twitch vanno in HTTPS. <a href="https://globaltvstream.duckdns.org/global-tv-stream/#canale='+chiave(c)+'">Apri questo canale in HTTPS</a>.';
+    avviso.style.display='block';
+  }else{avviso.style.display='none';avviso.innerHTML='';}
+  if(window._hls){window._hls.destroy();window._hls=null;}
+  if(window._dash){window._dash.reset();window._dash=null;}
+  if(twitchM3u8&&location.protocol==='https:'){
+    player.pause();player.removeAttribute('src');player.load();player.style.display='none';
+    webplayer.src='https://player.twitch.tv/?channel='+twitchM3u8[1]+'&parent='+location.hostname+'&muted=true&autoplay=true';webplayer.style.display='block';
+  }else if(c.tipo==='web'&&c.embed){
+    player.pause();player.removeAttribute('src');player.load();player.style.display='none';
+    var src=c.embed;
+    if(c.piattaforma==='Twitch'){try{var u=new URL(src);u.searchParams.delete('parent');u.searchParams.set('parent',location.hostname);u.searchParams.set('muted','true');u.searchParams.set('autoplay','true');src=u.toString();}catch(e){}}
+    webplayer.src=src;webplayer.style.display='block';
+  }else{
+    webplayer.removeAttribute('src');webplayer.style.display='none';player.style.display='block';
+  if(mpd&&!m3u8&&window.dashjs){window._dash=dashjs.MediaPlayer().create();window._dash.initialize(player,mpd,true);}
+  else if(twitchM3u8){player.removeAttribute('src');player.load();}
+  else if(player.canPlayType('application/vnd.apple.mpegurl')){player.src=m3u8;}
+  else if(window.Hls&&Hls.isSupported()){window._hls=new Hls();window._hls.loadSource(m3u8);window._hls.attachMedia(player);}
+  else{player.src=m3u8||mpd;}
+  player.play().catch(function(){});
+  }
+  var att=document.querySelectorAll('button.canale.attivo');
+  for(var k=0;k<att.length;k++)att[k].classList.remove('attivo');
+  var b=document.querySelector('button.canale[data-i="'+i+'"]');
+  if(b)b.classList.add('attivo');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+/* Schermo intero contenitore: logo Rete A resta fisso anche ingrandito e su cellulare */
+(function(){
+  var wrap=document.querySelector('.playerwrap'), btn=document.getElementById('btn-full');
+  function eFull(){return document.fullscreenElement===wrap||document.webkitFullscreenElement===wrap||wrap.classList.contains('finto-full');}
+  function aggiorna(){btn.innerHTML=eFull()?'&#10005; Esci schermo intero':'&#9974; Schermo intero';
+    var c=window._canaleOra, lv=document.getElementById('logo-video');
+    if(c&&c.nome==='Rete A'&&c.logo){if(!lv.getAttribute('src'))lv.src=logoOk(c.logo);lv.style.display='block';}}
+  function entra(){
+    var req=wrap.requestFullscreen||wrap.webkitRequestFullscreen;
+    if(req){var r;try{r=req.call(wrap);}catch(e){r=null;}
+      if(r&&r.catch)r.catch(function(){finto();});
+    }else finto();
+    try{if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(function(){});}catch(e){}
+  }
+  function finto(){wrap.classList.add('finto-full');document.body.classList.add('blocco-scroll');aggiorna();}
+  function esci(){
+    if(wrap.classList.contains('finto-full')){wrap.classList.remove('finto-full');document.body.classList.remove('blocco-scroll');}
+    else if(document.exitFullscreen)document.exitFullscreen().catch(function(){});
+    else if(document.webkitExitFullscreen)document.webkitExitFullscreen();
+    try{if(screen.orientation&&screen.orientation.unlock)screen.orientation.unlock();}catch(e){}
+    setTimeout(aggiorna,100);
+  }
+  btn.onclick=function(){eFull()?esci():entra();};
+  document.addEventListener('fullscreenchange',aggiorna);
+  document.addEventListener('webkitfullscreenchange',aggiorna);
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&wrap.classList.contains('finto-full'))esci();});
+  /* se il browser apre fullscreen sul solo video, spostalo sul contenitore */
+  document.addEventListener('fullscreenchange',function(){
+    if(document.fullscreenElement&&document.fullscreenElement!==wrap){
+      document.exitFullscreen().then(function(){entra();}).catch(function(){});
+    }});
+  player.addEventListener('playing',aggiorna);
+})();
+function pulsantiRegione(el,conTitolo){
+  el.innerHTML='';
+  if(conTitolo){var titolo=document.createElement('span');titolo.className='titolo';titolo.textContent='REGIONE';el.appendChild(titolo);}
+  var voci=[{g:'',nome:'Tutti',n:tutti.filter(function(c){return napoliOk||c.gruppo!=='TV Napoli';}).length}];
+  gruppi.forEach(function(g){
+    voci.push({g:g,nome:breve(g)+((g==='TV Napoli'&&!napoliOk)?' \uD83D\uDD12':''),n:tutti.filter(function(c){return c.gruppo===g;}).length});
+  });
+  voci.forEach(function(v){
+    var b=document.createElement('button');b.type='button';b.className='regione'+(scelta===v.g?' attiva':'');
+    b.appendChild(document.createTextNode(v.nome+' '));
+    var s=document.createElement('small');s.textContent=v.n;b.appendChild(s);
+    b.onclick=function(){
+      if(v.g==='TV Napoli'&&!napoliOk){chiediPin(function(){scelta='TV Napoli';mostrati=120;disegna();});return;}
+      scelta=v.g;mostrati=120;disegna();
+    };
+    el.appendChild(b);
+  });
+}
+function disegna(){
+  pulsantiRegione(document.getElementById('regioni-top'),true);
+  pulsantiRegione(document.getElementById('regioni-lato'));
+  var q=cerca.value.trim().toLowerCase();
+  var scelti=[];
+  tutti.forEach(function(c,i){
+    if((napoliOk||c.gruppo!=='TV Napoli')&&(!scelta||c.gruppo===scelta)&&(!q||c.nome.toLowerCase().indexOf(q)>=0||c.gruppo.toLowerCase().indexOf(q)>=0||String(c.piattaforma||'').toLowerCase().indexOf(q)>=0||String(c.numero||'')===q||String(c.lcn||'')===q))scelti.push(i);
+  });
+  document.getElementById('titolo-guida').textContent=scelta?('Canali '+breve(scelta)):'Guida canali';
+  document.getElementById('conteggio').textContent=scelti.length+' canali'+(scelta?' - regione: '+breve(scelta):' - tutte le regioni');
+  contenuto.innerHTML='';
+  if(scelta==='TV Napoli'&&napoliOk){
+    var blocca=document.createElement('button');blocca.type='button';blocca.className='blocca-napoli';
+    blocca.textContent='\uD83D\uDD12 Blocca TV Napoli su questo dispositivo ('+codiceDispositivo+')';
+    blocca.onclick=bloccaNapoli;
+    contenuto.appendChild(blocca);
+  }
+  var gr=document.createElement('div');gr.className='griglia';
+  scelti.slice(0,mostrati).forEach(function(i){
+    var c=tutti[i];
+    var b=document.createElement('button');b.type='button';b.className='canale'+(i===indiceOra?' attivo':'');
+    b.setAttribute('data-i',i);
+    var tile=document.createElement('div');tile.className='tile';
+    if(c.numero){var num=document.createElement('span');num.className='n';num.textContent=c.numero;tile.appendChild(num);}
+    if(c.logo){
+      var img=document.createElement('img');img.loading='lazy';img.src=logoOk(c.logo);img.alt='';
+      img.onerror=function(){img.remove();var l=document.createElement('span');l.className='lettera';l.textContent=c.nome.charAt(0);tile.appendChild(l);};
+      tile.appendChild(img);
+    }else{
+      var l=document.createElement('span');l.className='lettera';l.textContent=c.nome.charAt(0);tile.appendChild(l);
+    }
+    if(c.tipo==='web'){var web=document.createElement('span');web.className='web';web.textContent='Web '+(c.piattaforma||'');tile.appendChild(web);}
+    b.appendChild(tile);
+    var nome=document.createElement('span');nome.className='nome';nome.textContent=(c.numero?c.numero+' - ':'')+c.nome;b.appendChild(nome);
+    var gruppo=document.createElement('span');gruppo.className='gruppo';gruppo.textContent=breve(c.gruppo)+(c.tipo==='web'?' - '+(c.piattaforma||'Web'):'');b.appendChild(gruppo);
+    b.onclick=function(){guarda(i);};
+    gr.appendChild(b);
+  });
+  contenuto.appendChild(gr);
+  if(scelti.length>mostrati){
+    var altri=document.createElement('button');altri.type='button';altri.className='altri';
+    altri.textContent='Mostra altri canali ('+(scelti.length-mostrati)+' restanti)';
+    altri.onclick=function(){mostrati+=240;disegna();};
+    contenuto.appendChild(altri);
+  }
+  if(!q&&!scelta&&liste.length){
+    var h=document.createElement('h2');h.className='guida';h.textContent='Liste in chiaro';contenuto.appendChild(h);
+    var div=document.createElement('div');div.className='liste';
+    liste.forEach(function(l){var a=document.createElement('a');a.href=l.url;a.textContent=l.nome;div.appendChild(a);});
+    contenuto.appendChild(div);
+  }
+}
+cerca.oninput=function(){mostrati=120;disegna();};
+document.getElementById('prec').onclick=function(){if(indiceOra>0)guarda(indiceOra-1);};
+document.getElementById('succ').onclick=function(){if(indiceOra>=0&&indiceOra<tutti.length-1)guarda(indiceOra+1);else if(indiceOra<0)guarda(0);};
+var cifre='',timer=null;
+document.addEventListener('keydown',function(e){
+  if(e.target&&e.target.tagName==='INPUT')return;
+  if(/^[0-9]$/.test(e.key)){
+    cifre+=e.key;
+    var t=document.getElementById('toast');t.textContent=cifre;t.style.display='block';
+    clearTimeout(timer);timer=setTimeout(function(){cifre='';t.style.display='none';},2500);
+  }else if(e.key==='Enter'&&cifre){
+    var digit=cifre;cifre='';document.getElementById('toast').style.display='none';
+    var candidati=[];
+    tutti.forEach(function(c,i){
+      var compatto=String(c.numero||'').replace('.','');
+      if(compatto===digit||String(c.lcn||'')===digit)candidati.push(i);
+    });
+    var scelto=candidati.filter(function(i){return scelta&&tutti[i].gruppo===scelta;})[0];
+    if(scelto===undefined)scelto=candidati.filter(function(i){return tutti[i].gruppo==='Global TV';})[0];
+    if(scelto===undefined)scelto=candidati[0];
+    if(scelto!==undefined){scelta='';mostrati=600;disegna();guarda(scelto);}
+  }
+});
+if(location.protocol==='https:'){var la=document.getElementById('link-altro');la.href='http://globaltvstream.duckdns.org/';la.textContent='Canali HLS HTTP';}
+fetch('canali.json?v='+Date.now()).then(function(r){return r.json();}).then(function(dati){
+  tutti=dati.canali||[];liste=dati.liste_esterne||[];
+  tutti.forEach(function(c){if(gruppi.indexOf(c.gruppo)<0)gruppi.push(c.gruppo);});
+  var ordineFisso=['Global TV','HbbTV Global','HbbTV Italia','Canali Web','TV Napoli','Lombardia','Abruzzo','Basilicata','Bolzano','Calabria','Campania','TV Napoli','Emilia-Romagna','Friuli-Venezia Giulia','Lazio','Liguria','Marche','Molise','Nazionale','Piemonte','Puglia','Sardegna','Toscana','Trento','Umbria',"Valle d'Aosta",'Veneto','Sicilia'];
+  gruppi.sort(function(a,b){var ia=ordineFisso.indexOf(a),ib=ordineFisso.indexOf(b);if(ia<0)ia=ordineFisso.length-1;if(ib<0)ib=ordineFisso.length-1;return ia-ib;});
+  disegna();
+  controllaTokenNapoli();
+  var m=location.hash.match(/#canale=(.+)/);
+  if(m){var k=decodeURIComponent(m[1]);for(var i=0;i<tutti.length;i++){if(decodeURIComponent(chiave(tutti[i]))===k){scelta=tutti[i].gruppo;mostrati=600;disegna();guarda(i);break;}}}
+}).catch(function(){document.getElementById('conteggio').textContent='Canali non caricati: ricarica la pagina.';});
+</script>
+</body>
+</html>
