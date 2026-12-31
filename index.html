@@ -185,17 +185,31 @@ var player=document.getElementById('player'),webplayer=document.getElementById('
 var cerca=document.getElementById('cerca'),contenuto=document.getElementById('contenuto');
 var tutti=[],liste=[],gruppi=[],scelta='',mostrati=120,indiceOra=-1;
 var napoliOk=false,azioneDopoPin=null,codiceDispositivo='';
+function leggiCookieDispositivo(){
+  var m=document.cookie.match(/(?:^|; )gts-codice-dispositivo=(GS-[A-Z0-9]{8})(?:;|$)/);
+  return m?m[1]:'';
+}
+function salvaCodiceDispositivo(){
+  try{localStorage.setItem('gts-codice-dispositivo',codiceDispositivo);}catch(e){}
+  try{document.cookie='gts-codice-dispositivo='+codiceDispositivo+'; Path=/; Max-Age=157680000; SameSite=Lax';}catch(e){}
+}
 try{
-  codiceDispositivo=localStorage.getItem('gts-codice-dispositivo')||'';
+  // Cookie prima: resta uguale tra http/https dello stesso indirizzo.
+  // localStorage come riserva: i due si risincronizzano a ogni apertura.
+  codiceDispositivo=leggiCookieDispositivo()||localStorage.getItem('gts-codice-dispositivo')||'';
   if(!/^GS-[A-Z0-9]{8}$/.test(codiceDispositivo)){
     var alfabeto='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',parte='';
     var numeri=new Uint32Array(8);
     if(window.crypto&&crypto.getRandomValues)crypto.getRandomValues(numeri);
     for(var ci=0;ci<8;ci++)parte+=alfabeto[(numeri[ci]||Math.floor(Math.random()*4294967296))%alfabeto.length];
     codiceDispositivo='GS-'+parte;
-    localStorage.setItem('gts-codice-dispositivo',codiceDispositivo);
   }
-}catch(e){codiceDispositivo='GS-00000000';}
+  salvaCodiceDispositivo();
+}catch(e){
+  codiceDispositivo=leggiCookieDispositivo();
+  if(!/^GS-[A-Z0-9]{8}$/.test(codiceDispositivo))codiceDispositivo='GS-00000000';
+  salvaCodiceDispositivo();
+}
 function mostraCodiceDispositivo(){
   document.getElementById('codice-dispositivo').textContent=codiceDispositivo;
   document.getElementById('richiedi-pin-email').href='mailto:tvamediatv24@gmail.com?subject='+encodeURIComponent('Richiesta PIN personalizzato TV Napoli')+'&body='+encodeURIComponent('Ciao Maurizio, richiedo il PIN personalizzato TV Napoli per questo dispositivo: '+codiceDispositivo);
@@ -235,7 +249,7 @@ function verificaPin(){
   .then(function(r){return r.json().then(function(d){return {status:r.status,d:d};});})
   .then(function(x){
     if(x.d&&x.d.ok){
-      napoliOk=true;try{if(x.d.token)localStorage.setItem('gts-tv-napoli-token',x.d.token);}catch(e){}
+      napoliOk=true;if(x.d.dispositivo&&/^GS-[A-Z0-9]{8}$/.test(x.d.dispositivo)){codiceDispositivo=x.d.dispositivo;salvaCodiceDispositivo();}try{if(x.d.token)localStorage.setItem('gts-tv-napoli-token',x.d.token);}catch(e){}
       var azione=azioneDopoPin;chiudiPin();disegna();
       if(azione)azione();
     }else if(x.status===429){err.textContent='Troppi tentativi: aspetta qualche minuto.';}

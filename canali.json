@@ -5333,6 +5333,15 @@
    "lcn": 116
   },
   {
+   "nome": "149 PRIMASET",
+   "gruppo": "TV Napoli",
+   "logo": "https://www.primaset149.it/wp-content/uploads/2025/02/primaset-logo-149-definitivo.png",
+   "m3u8": "https://primaset.servizistreaming.it/hls/streamingcanale1.m3u8",
+   "mpd": "",
+   "numero": "149",
+   "lcn": 149
+  },
+  {
    "nome": "HashtagTV",
    "gruppo": "TV Napoli",
    "logo": "http://150.230.159.187/global-tv-stream/loghi-italia/968b9ec4aaaf6df9.png",
@@ -5351,6 +5360,24 @@
    "numero": "244.27",
    "lcn": 244,
    "sublcn": 27
+  },
+  {
+   "nome": "NTR RADIO MUSIC TV",
+   "gruppo": "TV Napoli",
+   "logo": "https://www.radiontr264.it/wp-content/uploads/2025/02/cropped-cropped-radiontr264.jpeg",
+   "m3u8": "https://primaset.servizistreaming.it/hls/streamingcanale2.m3u8",
+   "mpd": "",
+   "numero": "264",
+   "lcn": 264
+  },
+  {
+   "nome": "CAPRI.events WEB TV",
+   "gruppo": "TV Napoli",
+   "logo": "https://www.capri.events/wp-content/uploads/2026/10/cropped-cropped-cropped-Progetto-senza-titolo-7-e1791548766323.png",
+   "m3u8": "https://host2.hbbtv.me:28443/hls/caprievents/index.m3u8",
+   "mpd": "",
+   "numero": "268",
+   "lcn": 268
   },
   {
    "nome": "Italia Felix TV",
@@ -7763,6 +7790,15 @@
    "numero": "110.7",
    "lcn": 110,
    "sublcn": 7
+  },
+  {
+   "nome": "149 PRIMASET",
+   "gruppo": "Campania",
+   "logo": "https://www.primaset149.it/wp-content/uploads/2025/02/primaset-logo-149-definitivo.png",
+   "m3u8": "https://primaset.servizistreaming.it/hls/streamingcanale1.m3u8",
+   "mpd": "",
+   "numero": "149",
+   "lcn": 149
   },
   {
    "nome": "Radio Marte TV",

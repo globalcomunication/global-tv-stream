@@ -1008,10 +1008,16 @@ https://teleclubitalia.iostream.it/teleclubitalia.m3u8
 https://rst2.saiuzwebnetwork.it:8081/telemiracoli/index.m3u8
 #EXTINF:-1 tvg-chno="116" tvg-logo="http://150.230.159.187/global-tv-stream/loghi/87tv.png" group-title="TV Napoli",116 - 87TV
 https://www.87tv.it/hls/vmix/720p/index.m3u8
+#EXTINF:-1 tvg-chno="149" tvg-logo="https://www.primaset149.it/wp-content/uploads/2025/02/primaset-logo-149-definitivo.png" group-title="TV Napoli",149 - 149 PRIMASET
+https://primaset.servizistreaming.it/hls/streamingcanale1.m3u8
 #EXTINF:-1 tvg-chno="244" tvg-logo="http://150.230.159.187/global-tv-stream/loghi-italia/968b9ec4aaaf6df9.png" group-title="TV Napoli",244.17 - HashtagTV
 https://load-balancer.azotosolutions.com/cdnedge35/hashtagtv2.stream/playlist.m3u8
 #EXTINF:-1 tvg-chno="244" tvg-logo="http://150.230.159.187/global-tv-stream/loghi-italia/915af5ab47aa8c16.png" group-title="TV Napoli",244.27 - Radio Studio TV Potenza
 https://load-balancer.azotosolutions.com/cdnedge35/potenza12/playlist.m3u8
+#EXTINF:-1 tvg-chno="264" tvg-logo="https://www.radiontr264.it/wp-content/uploads/2025/02/cropped-cropped-radiontr264.jpeg" group-title="TV Napoli",264 - NTR RADIO MUSIC TV
+https://primaset.servizistreaming.it/hls/streamingcanale2.m3u8
+#EXTINF:-1 tvg-chno="268" tvg-logo="https://www.capri.events/wp-content/uploads/2026/10/cropped-cropped-cropped-Progetto-senza-titolo-7-e1791548766323.png" group-title="TV Napoli",268 - CAPRI.events WEB TV
+https://host2.hbbtv.me:28443/hls/caprievents/index.m3u8
 #EXTINF:-1 tvg-chno="268" tvg-logo="http://150.230.159.187/global-tv-stream/loghi-italia/dd0a5c7ca4892453.png" group-title="TV Napoli",268.2 - Italia Felix TV
 https://rst1.latuatv.eu/streams/channel_61/live.m3u8
 #EXTINF:-1 tvg-chno="268" tvg-logo="http://150.230.159.187/global-tv-stream/loghi-italia/92f7a2ba23c8e219.png" group-title="TV Napoli",268.7 - Quartocanale
@@ -1538,6 +1544,8 @@ https://wb.top-ix.org/redirect/avtvlive/videonovara/streaming?type=m3u8
 https://5926fc9c7c5b2.streamlock.net/9304/9304/playlist.m3u8
 #EXTINF:-1 tvg-chno="110" tvg-logo="http://150.230.159.187/global-tv-stream/loghi-italia/e7cac0a91f4aa083.png" group-title="Campania",110.7 - Radio Pace
 https://stream.mariatvcdn.com/trpradio/c92dd777d146ffcd75d0b6cfb13a9153.sdp/playlist.m3u8
+#EXTINF:-1 tvg-chno="149" tvg-logo="https://www.primaset149.it/wp-content/uploads/2025/02/primaset-logo-149-definitivo.png" group-title="Campania",149 - 149 PRIMASET
+https://primaset.servizistreaming.it/hls/streamingcanale1.m3u8
 #EXTINF:-1 tvg-chno="183" tvg-logo="http://150.230.159.187/global-tv-stream/loghi-italia/e75fe5dba8be240a.png" group-title="Campania",183 - Radio Marte TV
 https://router.xdevel.com/video0s975753-750/stream/playlist.m3u8
 #EXTINF:-1 tvg-chno="214" tvg-logo="http://150.230.159.187/global-tv-stream/loghi-italia/09fd592c5117750d.png" group-title="Campania",214 - Sport Channel 214
